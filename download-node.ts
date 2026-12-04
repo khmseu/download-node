@@ -8,23 +8,36 @@ import DecompressTarbz2 from "decompress-tarbz2";
 import DecompressTargz from "decompress-targz";
 import DecompressTarxz from "decompress-tarxz";
 import DecompressUnzip from "decompress-unzip";
-import Download from "download";
-import { mkdir } from "fs/promises";
-import GetHrefs from "get-hrefs";
+import { mkdir, writeFile } from "fs/promises";
 import { basename, dirname, join, posix, sep } from "path";
 import { URL } from "url";
 
 const start_url = "https://nodejs.org/en/download/";
 
+async function download(url: string, directory: string): Promise<Buffer> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Download failed: ${response.status} ${response.statusText}`);
+  }
+  const buffer = Buffer.from(await response.arrayBuffer());
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, basename(new URL(url).pathname)), buffer);
+  return buffer;
+}
+
+function getHrefs(html: string): string[] {
+  return Array.from(html.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/gi), (match) => match[2]!);
+}
+
 (async () => {
   try {
     let html;
     try {
-      html = await Download(start_url, "work");
+      html = await download(start_url, "work");
     } catch (e) {
       error("catch: Download:", { start_url, e });
     }
-    const urls = GetHrefs(html?.toString("utf8"));
+    const urls = getHrefs(html?.toString("utf8") ?? "");
     let todo: URL[] = [];
     for (const u_s of urls) {
       const u = new URL(u_s, start_url);
@@ -39,7 +52,7 @@ const start_url = "https://nodejs.org/en/download/";
     try {
       await Promise.all(
         todo.map((u: { href: string }) =>
-          Download(u.href, "dist")
+            download(u.href, "dist")
             .catch((e) => {
               error("catch: Download:", { u, e });
               return e;

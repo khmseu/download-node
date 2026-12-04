@@ -12,22 +12,33 @@ const decompress_tarbz2_1 = __importDefault(require("decompress-tarbz2"));
 const decompress_targz_1 = __importDefault(require("decompress-targz"));
 const decompress_tarxz_1 = __importDefault(require("decompress-tarxz"));
 const decompress_unzip_1 = __importDefault(require("decompress-unzip"));
-const download_1 = __importDefault(require("download"));
 const promises_1 = require("fs/promises");
-const get_hrefs_1 = __importDefault(require("get-hrefs"));
 const path_1 = require("path");
 const url_1 = require("url");
 const start_url = "https://nodejs.org/en/download/";
+async function download(url, directory) {
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Download failed: ${response.status} ${response.statusText}`);
+    }
+    const buffer = Buffer.from(await response.arrayBuffer());
+    await promises_1.mkdir(directory, { recursive: true });
+    await promises_1.writeFile(path_1.join(directory, path_1.basename(new url_1.URL(url).pathname)), buffer);
+    return buffer;
+}
+function getHrefs(html) {
+    return Array.from(html.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/gi), (match) => match[2]);
+}
 (async () => {
     try {
         let html;
         try {
-            html = await download_1.default(start_url, "work");
+            html = await download(start_url, "work");
         }
         catch (e) {
             console_1.error("catch: Download:", { start_url, e });
         }
-        const urls = get_hrefs_1.default(html?.toString("utf8"));
+        const urls = getHrefs(html?.toString("utf8") ?? "");
         let todo = [];
         for (const u_s of urls) {
             const u = new url_1.URL(u_s, start_url);
@@ -38,7 +49,7 @@ const start_url = "https://nodejs.org/en/download/";
         }
         // log(todo);
         try {
-            await Promise.all(todo.map((u) => download_1.default(u.href, "dist")
+            await Promise.all(todo.map((u) => download(u.href, "dist")
                 .catch((e) => {
                 console_1.error("catch: Download:", { u, e });
                 return e;
