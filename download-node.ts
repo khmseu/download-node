@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 
 import { error, log } from "console";
-import Decompress from "decompress";
 import DecompressBzip2 from "decompress-bzip2";
 import DecompressTar from "decompress-tar";
 import DecompressTarbz2 from "decompress-tarbz2";
 import DecompressTargz from "decompress-targz";
-import DecompressTarxz from "decompress-tarxz";
+import DecompressTarxz from "@hola.org/decompress-tarxz";
 import DecompressUnzip from "decompress-unzip";
 import { mkdir, writeFile } from "fs/promises";
 import { basename, dirname, join, posix, sep } from "path";
@@ -31,6 +30,7 @@ function getHrefs(html: string): string[] {
 
 (async () => {
   try {
+    const { default: Decompress } = await import("@xhmikosr/decompress");
     let html;
     try {
       html = await download(start_url, "work");
