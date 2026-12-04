@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@hola.org/decompress-tarxz": "^4.0.0",
-    "@xhmikosr/decompress": "^10.2.2",
+    "@xhmikosr/decompress": "^11.1.4",
     "decompress-bzip2": "^4.0.0",
     "decompress-tar": "^4.1.1",
     "decompress-tarbz2": "^4.1.1",
@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@types/decompress": "^4.2.3",
-    "@types/node": "^14.14.31",
+    "@types/node": "^20.0.0",
     "typescript": "^5.9.3"
   },
   "keywords": [
@@ -35,6 +35,6 @@
     "runtime"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }
